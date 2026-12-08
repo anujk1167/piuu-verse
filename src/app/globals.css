@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Near-black ground, Android green as the one accent, signal red only for "blocked" moments. */
+@theme {
+  --color-ink: #0b0c0b;
+  --color-ink-2: #121412;
+  --color-ink-3: #1a1d1a;
+  --color-line: #262a26;
+  --color-fg: #f2f4f1;
+  --color-muted: #a3aaa2;
+  --color-droid: #3ddc84;
+  --color-droid-deep: #1f8f52;
+  --color-alert: #ff5d5d;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-droid);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-droid);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.grain {
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.05) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.glow {
+  background: radial-gradient(60% 60% at 70% 40%, rgb(61 220 132 / 0.16), transparent 70%);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee, .caret { animation: none; }
+}
