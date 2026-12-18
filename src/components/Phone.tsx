@@ -6,19 +6,21 @@ import { useEffect, useState } from "react";
 import { experience, profile, projects, skills, stats } from "@/data/profile";
 import { Icon } from "./ui";
 
-type AppId = "about" | "work" | "faceauth" | "parental" | "guide" | "qr" | "otp" | "skills" | "contact";
-type App = { id: AppId; label: string; icon: Parameters<typeof Icon>[0]["name"]; tint: string; target: string };
+type AppId = "about" | "work" | "faceauth" | "aadhaar" | "guide" | "qr" | "jiothings" | "skills" | "contact";
+// `project` is a project id from src/data/profile.ts; that app's screen shows the project.
+type App = { id: AppId; label: string; icon: Parameters<typeof Icon>[0]["name"]; tint: string; target: string; project?: string };
 
-const apps: App[] = [
+const apps: App[] = ([
   { id: "about", label: "About", icon: "user", tint: "bg-[#2b3a2f]", target: "#about" },
   { id: "work", label: "Experience", icon: "briefcase", tint: "bg-[#24324a]", target: "#experience" },
-  { id: "faceauth", label: "FaceAuth", icon: "face", tint: "bg-droid-deep", target: "#work" },
-  { id: "parental", label: "Parental", icon: "shield", tint: "bg-[#4a2b3d]", target: "#work" },
-  { id: "guide", label: "PhoneGuide", icon: "guide", tint: "bg-[#4a3f24]", target: "#work" },
-  { id: "qr", label: "QR Order", icon: "qr", tint: "bg-[#3a2b4a]", target: "#work" },
-  { id: "otp", label: "OTP API", icon: "mail", tint: "bg-[#24414a]", target: "#work" },
+  { id: "faceauth", label: "FaceAuth", icon: "face", tint: "bg-droid-deep", target: "#work", project: "faceauth" },
+  { id: "aadhaar", label: "Aadhaar", icon: "shield", tint: "bg-[#4a2b3d]", target: "#work", project: "aadhaar-hardening" },
+  { id: "guide", label: "PhoneGuide", icon: "guide", tint: "bg-[#4a3f24]", target: "#work", project: "jiophoneguide" },
+  { id: "qr", label: "QR Order", icon: "qr", tint: "bg-[#3a2b4a]", target: "#work", project: "qr-ordering" },
+  { id: "jiothings", label: "JioThings", icon: "phone", tint: "bg-[#24414a]", target: "#work", project: "jiothings" },
   { id: "skills", label: "Skills", icon: "code", tint: "bg-[#3a3a3a]", target: "#skills" },
-];
+  // An app whose project was removed from profile.ts is left off the home screen instead of crashing it.
+] as App[]).filter((a) => !a.project || projects.some((p) => p.id === a.project));
 
 function useClock(tz: string) {
   const [t, setT] = useState<string>("--:--");
@@ -32,11 +34,10 @@ function useClock(tz: string) {
   return t;
 }
 
-function Screen({ id }: { id: AppId }) {
-  const byId = (pid: string) => projects.find((p) => p.id === pid)!;
-  const proj: Partial<Record<AppId, string>> = { faceauth: "faceauth", parental: "jio-parental", guide: "jiophoneguide", qr: "qr-ordering", otp: "otp-service" };
-  if (proj[id]) {
-    const p = byId(proj[id]!);
+function Screen({ app }: { app: App }) {
+  const id = app.id;
+  const p = app.project ? projects.find((x) => x.id === app.project) : undefined;
+  if (p) {
     return (
       <div className="space-y-3">
         <p className="text-xs text-droid">{p.org} · {p.platform}</p>
@@ -90,7 +91,7 @@ export default function Phone() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="relative mx-auto w-[min(300px,82vw)]">
+    <div className="relative mx-auto w-[min(300px,82vw)] lg:mr-0" data-cursor-zone="phone">
       <div className="glow pointer-events-none absolute -inset-16 -z-10" aria-hidden />
       <div className="relative aspect-[9/19] rounded-[44px] border border-[#2f342f] bg-gradient-to-b from-[#1b1f1b] to-[#0e100e] p-[10px] shadow-[0_30px_80px_-20px_rgba(61,220,132,0.25),inset_0_1px_0_rgba(255,255,255,0.08)]">
         <span className="absolute -right-[3px] top-28 h-14 w-[3px] rounded-r bg-[#2f342f]" aria-hidden />
@@ -153,7 +154,7 @@ export default function Phone() {
               ) : (
                 <motion.div key={open.id} className="flex h-full flex-col" initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ duration: 0.25 }}>
                   <div className="flex-1 overflow-y-auto pb-2">
-                    <Screen id={open.id} />
+                    <Screen app={open} />
                   </div>
                   <div className="flex gap-2 pb-4 pt-2">
                     <button type="button" onClick={() => setOpen(null)} className="h-11 flex-1 rounded-xl border border-line text-sm">Back</button>

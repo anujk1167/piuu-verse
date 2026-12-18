@@ -67,3 +67,120 @@ body {
   html { scroll-behavior: auto; }
   .marquee, .caret { animation: none; }
 }
+
+/* ---------- Scanner reticle cursor (desktop only, see components/Cursor.tsx) ---------- */
+html.has-scanner,
+html.has-scanner * {
+  cursor: none !important;
+}
+.scanner {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  mix-blend-mode: difference; /* stays visible on the green contact block too */
+}
+.scanner-box,
+.scanner-dot,
+.scanner-caret,
+.scanner-finger {
+  position: fixed;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  transition: opacity 0.18s ease;
+}
+.scanner-box i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 0 solid var(--color-droid);
+  transition: width 0.2s, height 0.2s;
+}
+.scanner-box .tl { left: 0; top: 0; border-left-width: 1.5px; border-top-width: 1.5px; }
+.scanner-box .tr { right: 0; top: 0; border-right-width: 1.5px; border-top-width: 1.5px; }
+.scanner-box .bl { left: 0; bottom: 0; border-left-width: 1.5px; border-bottom-width: 1.5px; }
+.scanner-box .br { right: 0; bottom: 0; border-right-width: 1.5px; border-bottom-width: 1.5px; }
+.scanner-label {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 5px);
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-droid);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.scanner-dot {
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 9999px;
+  background: var(--color-droid);
+}
+.scanner-caret {
+  width: 2px;
+  height: 20px;
+  margin: -10px 0 0 -1px;
+  background: var(--color-droid);
+  opacity: 0;
+}
+.scanner-finger {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-droid);
+  background: rgb(61 220 132 / 0.15);
+  opacity: 0;
+}
+.scanner[data-mode="hidden"] > * { opacity: 0 !important; }
+.scanner[data-mode="lock"] .scanner-box i { width: 10px; height: 10px; }
+.scanner[data-mode="lock"] .scanner-label { opacity: 1; transform: none; }
+.scanner[data-mode="lock"] .scanner-dot { opacity: 0; }
+.scanner[data-mode="text"] .scanner-box,
+.scanner[data-mode="text"] .scanner-dot { opacity: 0; }
+.scanner[data-mode="text"] .scanner-caret { opacity: 1; animation: blink 1s steps(1) infinite; }
+.scanner[data-mode="tap"] .scanner-box,
+.scanner[data-mode="tap"] .scanner-dot { opacity: 0; }
+.scanner[data-mode="tap"] .scanner-finger { opacity: 1; }
+.scan-pulse {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-droid);
+  pointer-events: none;
+}
+.scan-pulse--tap { background: rgb(61 220 132 / 0.35); }
+
+/* ---------- Nav tab shatter (see lib/shatter.ts) ---------- */
+.shatter-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.shatter-shard {
+  position: fixed;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.shatter-spark {
+  position: fixed;
+  width: 3px;
+  height: 3px;
+  background: var(--color-droid);
+  box-shadow: 0 0 6px var(--color-droid);
+}
+.arrival-shimmer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgb(61 220 132 / 0.07) 47%, rgb(255 255 255 / 0.06) 50%, rgb(61 220 132 / 0.07) 53%, transparent 65%);
+}
+.scanner-label.below { bottom: auto; top: calc(100% + 5px); }

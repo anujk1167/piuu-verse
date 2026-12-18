@@ -1,9 +1,14 @@
+import Link from "next/link";
 import { experience, marquee, process, profile, projects, skills, stats, type Project } from "@/data/profile";
+import { albums } from "@/data/gallery";
+import { posts } from "@/data/posts";
+import { Gallery } from "./Gallery";
 import Phone from "./Phone";
+import { PostList } from "./PostList";
 import { CopyEmail, LocalTime, Services, Terminal } from "./Interactive";
 import { Icon, Reveal, SectionHead, Tag } from "./ui";
 
-const wrap = "mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8";
+const wrap = "mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10";
 
 export function Hero() {
   return (
@@ -16,21 +21,21 @@ export function Hero() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-droid opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-droid" />
             </span>
-            Open to full-time roles and freelance projects
+            Open to new roles and freelance projects
           </p>
           <h1 className="font-display text-[clamp(44px,7vw,84px)] font-medium leading-[0.98] tracking-[-0.03em]">
             {profile.name}
             <span className="mt-3 block text-[clamp(26px,3.6vw,44px)] font-normal leading-tight tracking-tight text-muted">
-              {profile.title}. <span className="text-fg">I build Android apps that are fast and hard to break.</span>
+              {profile.title}, <span className="text-fg">I build mobile apps that are secure, fast, reliable and hard to break.</span>
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">{profile.summary}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-droid px-6 font-medium text-ink transition hover:brightness-110">
-              View my work <Icon name="arrow" className="h-4 w-4" />
+              See projects <Icon name="arrow" className="h-4 w-4" />
             </a>
             <a href="#contact" className="inline-flex min-h-12 items-center rounded-full border border-line px-6 font-medium transition hover:border-fg/40">
-              Contact me
+              Let&apos;s talk
             </a>
             <a href={profile.resume} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 font-medium text-muted transition hover:text-fg">
               <Icon name="download" className="h-4 w-4" /> Resume
@@ -68,8 +73,8 @@ export function Hero() {
 export function About() {
   return (
     <section id="about" className={`${wrap} py-20 md:py-28`}>
-      <SectionHead kicker="Who I am" title="Mobile engineer with a security mindset">
-        3+ years across two of India&apos;s largest digital platforms, from JioPhone OS to Aadhaar.
+      <SectionHead kicker="Who I am" title="Building complete products: app, API and everything in between">
+        3+ years building production software used by millions, including national-scale platforms like Aadhaar and JioPhone.
       </SectionHead>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal className="space-y-5 text-lg leading-relaxed text-fg/85">
@@ -137,8 +142,9 @@ function ProjectCard({ p, i, featured = false }: { p: Project; i: number; featur
               <Tag key={s}>{s}</Tag>
             ))}
           </ul>
-          {(p.repo || p.demo) && (
+          {(p.repo || p.demo || p.playStore) && (
             <div className="mt-5 flex flex-wrap gap-3">
+              {p.playStore && <a href={p.playStore} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-droid/50 px-5 text-sm font-medium text-droid transition hover:bg-droid hover:text-ink">View on Play Store <Icon name="arrow" className="h-4 w-4" /><span className="sr-only">(opens {p.name} on Google Play)</span></a>}
               {p.demo && <a href={p.demo} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-droid px-5 text-sm font-medium text-ink">Live demo <Icon name="arrow" className="h-4 w-4" /></a>}
               {p.repo && <a href={p.repo} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm"><Icon name="github" className="h-4 w-4" /> Code</a>}
             </div>
@@ -163,7 +169,7 @@ export function Work() {
         ))}
       </div>
       <Reveal className="mb-8 mt-16 flex items-end justify-between gap-4 border-t border-line pt-10">
-        <h3 className="font-display text-3xl font-medium">Side projects</h3>
+        <h3 className="font-display text-3xl font-medium">Personal projects</h3>
         <p className="max-w-sm text-right text-sm text-muted">Full-stack builds outside work, in Next.js and Go.</p>
       </Reveal>
       <div className="grid gap-5 md:grid-cols-2">
@@ -175,29 +181,72 @@ export function Work() {
   );
 }
 
-export function Security() {
+const FEATURED = "java-checks-fell-in-minutes";
+
+export function Blog() {
+  const featured = posts.find((p) => p.slug === FEATURED);
+  const rest = posts.filter((p) => p.slug !== FEATURED).slice(0, 3);
   return (
-    <section id="security" className="relative overflow-hidden border-y border-line bg-ink-2/40 py-20 md:py-28">
-      <div className={`${wrap} grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]`}>
-        <Reveal>
-          <p className="mb-3 flex items-center gap-2 text-sm text-droid"><span className="h-px w-6 bg-droid" aria-hidden />Security story</p>
-          <h2 className="mb-5 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">The Java checks fell in minutes. So I moved them.</h2>
-          <p className="mb-6 text-lg text-muted">
-            A JADX audit of the Aadhaar app showed root detection could be bypassed by anyone with a laptop. I rebuilt the defences in native C++, put the keys in the hardware TEE and added runtime protection.
-          </p>
-          <ol className="space-y-3">
-            {["Sensitive logic moved to NDK .so binaries", "Keys generated and kept in Keystore TEE", "RASP flags Frida and Xposed at runtime", "Nonces stop replayed PID blocks"].map((t, i) => (
-              <li key={t} className="flex items-center gap-3">
-                <span className="grid h-7 w-7 flex-none place-items-center rounded-full border border-droid/50 font-mono text-xs text-droid">{i + 1}</span>
-                {t}
-              </li>
-            ))}
-          </ol>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <Terminal />
+    <section id="blog" className="relative overflow-hidden border-y border-line bg-ink-2/40 py-20 md:py-28">
+      <div className={wrap}>
+        <SectionHead kicker="Blog" title="Notes from the build">
+          Android, Flutter and app security, from building apps at national scale.
+        </SectionHead>
+        {featured && (
+          <div id="security" className="grid scroll-mt-24 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <Reveal>
+              <p className="mb-3 flex items-center gap-2 text-sm text-droid"><span className="h-px w-6 bg-droid" aria-hidden />Featured · Security story</p>
+              <h3 className="mb-5 font-display text-3xl font-medium leading-[1.05] tracking-tight text-balance md:text-4xl">{featured.title}</h3>
+              <p className="mb-6 text-lg text-muted">
+                Take a typical payments app. Decompile it with JADX and the root check is a single Java method that returns true or false, which anyone with a laptop can patch or hook in minutes. Here&apos;s how I harden an app like that: move the checks into native C++, keep the keys in the hardware TEE and add runtime protection.
+              </p>
+              <ol className="space-y-3">
+                {["Sensitive logic moved to NDK .so binaries", "Keys generated and kept in Keystore TEE", "RASP flags Frida and Xposed at runtime", "Nonces stop replayed requests"].map((t, i) => (
+                  <li key={t} className="flex items-center gap-3">
+                    <span className="grid h-7 w-7 flex-none place-items-center rounded-full border border-droid/50 font-mono text-xs text-droid">{i + 1}</span>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+              <Link href={`/blog/${featured.slug}`} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border border-droid/50 px-6 font-medium text-droid transition hover:bg-droid hover:text-ink">
+                Read the full story <Icon name="arrow" className="h-4 w-4" />
+              </Link>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <Terminal />
+            </Reveal>
+          </div>
+        )}
+        {rest.length > 0 && (
+          <div className="mt-16">
+            <PostList posts={rest} />
+          </div>
+        )}
+        <Reveal className="mt-10">
+          <Link href="/blog" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-6 font-medium transition hover:border-fg/40">
+            All posts <Icon name="arrow" className="h-4 w-4" />
+          </Link>
         </Reveal>
       </div>
+    </section>
+  );
+}
+
+export function GallerySection() {
+  if (albums.length === 0) return null;
+  return (
+    <section id="gallery" className={`${wrap} py-20 md:py-28`}>
+      <SectionHead kicker="Gallery" title="Beyond the code">
+        Conferences, office life and the people I build with.
+      </SectionHead>
+      <Gallery albums={albums.slice(0, 2)} />
+      {albums.length > 2 && (
+        <Reveal className="mt-8">
+          <Link href="/gallery" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-6 font-medium transition hover:border-fg/40">
+            All albums <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        </Reveal>
+      )}
     </section>
   );
 }
@@ -256,7 +305,9 @@ export function Process() {
 export function Skills() {
   return (
     <section id="skills" className={`${wrap} py-20 md:py-28`}>
-      <SectionHead kicker="Toolbox" title="Technologies I work with" />
+      <SectionHead kicker="Skills & tools" title="What I build with">
+        From native Android and Flutter to the APIs and cloud behind them: the stack I use day to day.
+      </SectionHead>
       <div className="divide-y divide-line border-y border-line">
         {skills.map((g) => (
           <Reveal key={g.group} className="grid gap-3 py-5 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-10">
@@ -280,12 +331,15 @@ export function Contact() {
         <div>
           <h2 className="font-display text-[clamp(40px,6vw,72px)] font-medium leading-[1] tracking-[-0.03em] text-balance">Have an app to build or secure?</h2>
           <p className="mt-5 max-w-xl text-lg text-ink/75">
-            Hiring for a mobile role, or need a freelance Android, Flutter or app-security engineer? Email is the fastest way to reach me.
+            Hiring for a mobile role, or need a freelance Android, Flutter or app-security engineer? Email or call, whichever suits you.
           </p>
         </div>
         <div className="space-y-4">
           <a href={`mailto:${profile.email}`} className="block break-all font-display text-2xl font-medium underline decoration-ink/30 underline-offset-8 hover:decoration-ink md:text-3xl">
             {profile.email}
+          </a>
+          <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 font-display text-xl font-medium underline decoration-ink/30 underline-offset-8 hover:decoration-ink md:text-2xl">
+            <Icon name="phone" className="h-5 w-5" /> {profile.phone}
           </a>
           <div className="flex flex-wrap gap-3">
             <a href={`mailto:${profile.email}?subject=Hello%20Anuj`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-medium text-fg">
@@ -320,7 +374,7 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted`}>
         <p>© 2026 {profile.name} · {profile.location}</p>
-        <p>Built with Next.js, Tailwind CSS and Framer Motion</p>
+        <p>Made with love and late-night Dips</p>
         <a href="#top" className="hover:text-fg">Back to top ↑</a>
       </div>
     </footer>
