@@ -82,7 +82,7 @@ export function Terminal() {
         <span className="h-3 w-3 rounded-full bg-alert/80" />
         <span className="h-3 w-3 rounded-full bg-[#f5c451]/80" />
         <span className="h-3 w-3 rounded-full bg-droid/80" />
-        <span className="ml-3 text-xs text-muted">attacker@lab ~ /aadhaar-apk</span>
+        <span className="ml-3 text-xs text-muted">attacker@lab ~ /samplepay-apk</span>
       </div>
       <div className="min-h-[330px] space-y-3 overflow-x-auto p-4 sm:p-5" aria-live="polite">
         {securityStory.slice(0, shown).map((l) => (

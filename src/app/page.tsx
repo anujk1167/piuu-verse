@@ -1,5 +1,5 @@
 import Nav from "@/components/Nav";
-import { About, Contact, Experience, Footer, Hero, Process, Security, ServicesSection, Skills, Work } from "@/components/Sections";
+import { About, Blog, Contact, Experience, Footer, GallerySection, Hero, Process, ServicesSection, Skills, Work } from "@/components/Sections";
 
 export default function Home() {
   return (
@@ -11,9 +11,10 @@ export default function Home() {
         <Work />
         <ServicesSection />
         <Experience />
-        <Security />
+        <Blog />
         <Skills />
         <Process />
+        <GallerySection />
         <Contact />
       </main>
       <Footer />

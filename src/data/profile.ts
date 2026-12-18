@@ -9,13 +9,14 @@ export const profile = {
   timezone: "Asia/Kolkata",
   now: { role: "Mobile App Developer", org: "UIDAI – Aadhaar" },
   summary:
-    "Production Android apps and SDKs that millions of people rely on, from Aadhaar face authentication to JioPhone OS features. Built to run smoothly on low-end phones and to hold up on rooted ones.",
+    "Production Android apps and SDKs used by millions of people across national-scale identity and telecom platforms. Built to run smoothly on low-end phones and to hold up on rooted ones.",
   about: [
-    "For 3+ years I've shipped mobile software at national scale: first at Jio Platforms, building JioPhone OS features and cross-platform Flutter apps, and now at UIDAI, where I work on the Aadhaar app and its FaceAuth SDK.",
-    "My niche is where mobile meets security. I move sensitive logic into native C++, keep keys inside the hardware Keystore, and assume someone will open the APK in JADX and attach Frida on day one.",
-    "Outside work I build full-stack side projects in Next.js and Go, and I'm open to full-time roles and freelance work.",
+    "I've worked on software that India uses every day: the Aadhaar app and its FaceAuth SDK at UIDAI, and JioPhone OS features and cross-platform Flutter apps at Jio Platforms.",
+    "I build mobile apps, the APIs behind them and the web tools around them. My code follows clean architecture and SOLID principles: clear layers, small focused components, and tests that make change safe.",
+    "Performance, reliability and security are built in from the start. I'm open to new roles and freelance projects.",
   ],
   email: "anuj.nitp19@gmail.com",
+  phone: "+91 95465 32484",
   linkedin: "https://www.linkedin.com/in/anuj-kumar-b80825190",
   github: "", // add your GitHub profile URL to show the button
   resume: "/Anuj-Kumar-Resume.pdf",
@@ -25,7 +26,7 @@ export const profile = {
 
 export const stats = [
   { value: "3+", label: "years shipping mobile apps" },
-  { value: "55%", label: "fewer crashes at Jio" },
+  { value: "75%+", label: "fewer crashes at Jio and Aadhaar" },
   { value: "100%", label: "high-severity vulnerabilities resolved" },
   { value: "350+", label: "LeetCode problems solved" },
 ];
@@ -70,56 +71,42 @@ export type Project = {
   stack: string[];
   repo?: string;
   demo?: string;
+  playStore?: string;
   icon: "face" | "guide" | "shield" | "qr" | "mail";
 };
 
 export const projects: Project[] = [
+  {
+    id: "aadhaar-hardening",
+    name: "Aadhaar app",
+    org: "UIDAI",
+    kind: "professional",
+    platform: "Android · Play Store",
+    problem: "UIDAI's official app for sharing and verifying Aadhaar, authenticating, managing updates, viewing history and locking biometrics, all in seconds.",
+    built: [
+      "Developed and improved features across the app's core flows, including authentication, in Kotlin and Jetpack Compose with a clean MVVM architecture.",
+      "Hardened the app against reverse engineering: moved root, emulator and debugger checks into native C++ and added runtime (RASP) detection of Frida and Xposed.",
+      "Protected code and data with string encryption, control-flow flattening and R8 obfuscation, and fixed findings from security audits.",
+    ],
+    stack: ["Kotlin", "Compose", "MVVM", "NDK / C++", "RASP", "R8"],
+    icon: "shield",
+    playStore: "https://play.google.com/store/apps/details?id=in.gov.uidai.pehchaan",
+  },
   {
     id: "faceauth",
     name: "Aadhaar FaceAuth SDK",
     org: "UIDAI",
     kind: "professional",
     platform: "Android SDK · Kotlin + C++",
-    problem: "Face authentication for Aadhaar has to be both easy for citizens and very hard to fake or tamper with.",
+    problem: "A secure Android SDK for Aadhaar face authentication, simple for citizens to use and built to resist spoofing and tampering.",
     built: [
-      "Architected the Android FaceAuth SDK from scratch with a 6-step cryptographic device-registration handshake: ECDSA keys generated in the hardware-backed Keystore TEE and nonce-based replay protection.",
-      "Built the encrypted PID block pipeline with AES-256-GCM, HMAC integrity checks and payloads signed by non-extractable Ed25519 / secp384r1 keys.",
-      "Delivered two flows (face match + PID, and enrolment-only PID) with liveness detection, and a JNI bridge that keeps AUA keys out of readable Java code.",
+      "Built the SDK from scratch in Kotlin and C++, with a simple API that partner apps can integrate quickly.",
+      "Delivered face-match and enrolment flows with liveness detection, so a photo or video can't pass as a real person.",
+      "Implemented secure device registration, with keys generated and kept in the phone's secure hardware (Keystore TEE) and protection against replayed requests.",
+      "Encrypted and signed all authentication data using industry-standard cryptography, and kept sensitive keys and logic in native C++ out of reach of decompilers.",
     ],
-    impact: "All key derivation and signing live in native C++, closing the JADX and Frida attack paths found in audit.",
     stack: ["Kotlin", "C++ / JNI", "Keystore TEE", "AES-GCM", "ECDSA", "Liveness"],
     icon: "face",
-  },
-  {
-    id: "aadhaar-hardening",
-    name: "Aadhaar app hardening",
-    org: "UIDAI",
-    kind: "professional",
-    platform: "Android · Play Store",
-    problem: "A JADX audit showed the Java root and emulator checks could be bypassed in minutes.",
-    built: [
-      "Moved root, emulator and debugger detection into native .so binaries, closing Settings.Secure spoofing gaps.",
-      "Added RASP for runtime Frida/Xposed detection, control-flow flattening, AES string encryption and R8 obfuscation.",
-      "Improved authentication flows and redesigned UI in Jetpack Compose with Material Design, shipping Play Store releases.",
-    ],
-    impact: "Decompiled logic is practically unreadable, on an app used by millions of people.",
-    stack: ["Kotlin", "Compose", "NDK", "RASP", "R8"],
-    icon: "shield",
-  },
-  {
-    id: "jio-parental",
-    name: "Jio Parental Control",
-    org: "Jio Platforms",
-    kind: "professional",
-    platform: "Flutter · Android + iOS",
-    problem: "Parents need a simple way to see and shape their children's screen time across devices.",
-    built: [
-      "Built core flows: splash, sign-in, secure child-device pairing, profiles, SOS access and multi-child support.",
-      "Built a real-time cloud-synced dashboard with battery, online status, content history and screen-time analytics.",
-      "Added age-based content filtering and usage-pattern tracking.",
-    ],
-    stack: ["Flutter", "Dart", "Firebase", "Real-time sync"],
-    icon: "guide",
   },
   {
     id: "jiophoneguide",
@@ -127,7 +114,7 @@ export const projects: Project[] = [
     org: "Jio Platforms",
     kind: "professional",
     platform: "Android · JioPhone Prima",
-    problem: "Many JioPhone Prima buyers are using a smartphone for the very first time.",
+    problem: "An interactive guide that helps first-time smartphone users explore the JioPhone Prima through a 360° view and hands-on app practice.",
     built: [
       "Built an interactive onboarding app with tutorials and guided simulations of the phone's interface and popular apps.",
       "Tuned performance for low-spec JioPhone hardware.",
@@ -135,11 +122,28 @@ export const projects: Project[] = [
     ],
     stack: ["Kotlin", "Java", "Android SDK", "AOSP"],
     icon: "guide",
+    playStore: "https://play.google.com/store/apps/details?id=com.jio.jiophoneguide",
+  },
+  {
+    id: "jiothings",
+    name: "JioThings",
+    org: "Jio Platforms",
+    kind: "professional",
+    platform: "Flutter · Android + iOS",
+    problem: "One app to set up and control Jio's smart devices: Bluetooth trackers, GPS finders, smart-car devices and dashcams.",
+    built: [
+      "Built core flows in Flutter for Android and iOS: sign-in, secure device pairing, user profiles and support for multiple devices.",
+      "Built a real-time, cloud-synced dashboard showing each device's battery, online status and activity history.",
+      "Added safety and insight features, including quick SOS access and usage analytics.",
+    ],
+    stack: ["Flutter", "Dart", "Firebase", "Real-time sync"],
+    icon: "guide",
+    playStore: "https://play.google.com/store/apps/details?id=com.jio.consumer.jiothings",
   },
   {
     id: "qr-ordering",
     name: "QR table ordering",
-    org: "Side project",
+    org: "Personal project",
     kind: "side",
     platform: "Web app · Next.js",
     problem: "Restaurants lose time and orders when guests wait for a waiter to take orders or bring the bill.",
@@ -152,21 +156,6 @@ export const projects: Project[] = [
     demo: "",
     icon: "qr",
   },
-  {
-    id: "otp-service",
-    name: "Email OTP microservice",
-    org: "Side project",
-    kind: "side",
-    platform: "Backend · Go",
-    problem: "Many apps need email verification without coupling it to their main backend.",
-    built: [
-      "A standalone service that issues and verifies one-time codes, built with hexagonal (ports and adapters) architecture.",
-      "Gin HTTP adapter, PostgreSQL storage and a background worker for email delivery, all in Docker.",
-    ],
-    stack: ["Go", "Gin", "PostgreSQL", "Docker", "Worker"],
-    repo: "",
-    icon: "mail",
-  },
 ];
 
 export type Job = { org: string; role: string; place: string; from: string; to: string; points: string[]; tags: string[] };
@@ -178,9 +167,9 @@ export const experience: Job[] = [
     from: "Feb 2026",
     to: "Present",
     points: [
-      "Architected the Android FaceAuth SDK and its TEE-backed cryptographic handshake.",
-      "Hardened the Aadhaar app with native security checks, RASP and obfuscation.",
-      "Shipped Compose UI redesigns and Play Store releases to millions of users.",
+      "Built the Aadhaar FaceAuth SDK from scratch in Kotlin and C++, with liveness detection and keys protected in secure hardware.",
+      "Developed features for the Aadhaar app and hardened it against reverse engineering and tampering with native checks, runtime protection and obfuscation.",
+      "Improved app stability through crash analysis and profiling, contributing to a 75%+ drop in crashes.",
     ],
     tags: ["Kotlin", "C++ / JNI", "Compose", "Security"],
   },
@@ -192,7 +181,7 @@ export const experience: Job[] = [
     to: "2025",
     points: [
       "Delivered production features for JioPhone OS apps with Kotlin, Java, Coroutines and Compose.",
-      "Cut crashes and bugs by 55% through root-cause analysis and lifecycle and memory profiling.",
+      "Cut crashes and bugs by 75%+ through root-cause analysis and lifecycle and memory profiling.",
       "Built Flutter apps for Android and iOS, and customised AOSP Wi-Fi and BLE components.",
     ],
     tags: ["Kotlin", "Flutter", "AOSP", "BLE"],
@@ -203,7 +192,20 @@ export const experience: Job[] = [
     place: "Patna",
     from: "2019",
     to: "2023",
-    points: ["CGPA 7.56. 350+ data-structures and algorithms problems solved on LeetCode."],
+    points: [
+      "CGPA 7.56.",
+      "Captain of the volleyball team.",
+      "Volunteer with the National Service Scheme (NSS).",
+    ],
+    tags: [],
+  },
+  {
+    org: "Jawahar Navodaya Vidyalaya, Barun",
+    role: "High school",
+    place: "Aurangabad, Bihar",
+    from: "2011",
+    to: "2018",
+    points: [],
     tags: [],
   },
 ];
@@ -230,9 +232,9 @@ export const marquee = ["Kotlin", "Jetpack Compose", "Flutter", "C++ / JNI", "Ke
 
 // The terminal in the security section replays these attack / defence pairs.
 export const securityStory = [
-  { attack: "jadx -d out aadhaar.apk", result: "strings encrypted · control flow flattened", ok: true },
-  { attack: "frida -U -f in.gov.uidai -l hook_root.js", result: "RASP: instrumentation detected · session killed", ok: true },
+  { attack: "jadx -d out samplepay.apk", result: "strings encrypted · control flow flattened", ok: true },
+  { attack: "frida -U -f com.example.samplepay -l hook_root.js", result: "RASP: instrumentation detected · session killed", ok: true },
   { attack: "resetprop ro.debuggable 0  # hide root", result: "native root check in .so · device flagged", ok: true },
-  { attack: "replay captured PID block", result: "nonce mismatch · request rejected", ok: true },
+  { attack: "replay captured payment request", result: "nonce mismatch · request rejected", ok: true },
   { attack: "extract signing key from APK", result: "key is non-extractable · lives in Keystore TEE", ok: true },
 ];
