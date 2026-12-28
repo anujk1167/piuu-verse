@@ -18,7 +18,7 @@ export const profile = {
   email: "anuj.nitp19@gmail.com",
   phone: "+91 95465 32484",
   linkedin: "https://www.linkedin.com/in/anuj-kumar-b80825190",
-  github: "", // add your GitHub profile URL to show the button
+  github: "https://github.com/anujk1167",
   resume: "/Anuj-Kumar-Resume.pdf",
   bookCall: "", // e.g. a Cal.com link for freelance calls
   siteUrl: "https://anuj.is-a.dev", // change once the domain is live
@@ -232,9 +232,9 @@ export const marquee = ["Kotlin", "Jetpack Compose", "Flutter", "C++ / JNI", "Ke
 
 // The terminal in the security section replays these attack / defence pairs.
 export const securityStory = [
-  { attack: "jadx -d out samplepay.apk", result: "strings encrypted · control flow flattened", ok: true },
-  { attack: "frida -U -f com.example.samplepay -l hook_root.js", result: "RASP: instrumentation detected · session killed", ok: true },
-  { attack: "resetprop ro.debuggable 0  # hide root", result: "native root check in .so · device flagged", ok: true },
-  { attack: "replay captured payment request", result: "nonce mismatch · request rejected", ok: true },
-  { attack: "extract signing key from APK", result: "key is non-extractable · lives in Keystore TEE", ok: true },
+  { attack: "jadx -d out samplepay.apk", result: "strings encrypted · control flow flattened" },
+  { attack: "frida -U -f com.example.samplepay -l hook_root.js", result: "RASP: instrumentation detected · session killed" },
+  { attack: "resetprop ro.debuggable 0  # hide root", result: "native root check in .so · device flagged" },
+  { attack: "replay captured payment request", result: "nonce mismatch · request rejected" },
+  { attack: "extract signing key from APK", result: "key is non-extractable · lives in Keystore TEE" },
 ];
