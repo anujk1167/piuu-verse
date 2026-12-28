@@ -37,7 +37,7 @@ export function Tag({ children }: { children: ReactNode }) {
   return <li className="rounded-full border border-line px-3 py-1 text-sm text-muted">{children}</li>;
 }
 
-type IconName = "face" | "guide" | "shield" | "qr" | "mail" | "briefcase" | "code" | "user" | "phone" | "arrow" | "linkedin" | "github" | "download";
+type IconName = "face" | "guide" | "shield" | "qr" | "mail" | "briefcase" | "code" | "user" | "arrow" | "linkedin" | "github" | "download";
 
 export function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -50,7 +50,6 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
     briefcase: (<><rect x="3" y="7" width="18" height="13" rx="2" {...p} /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12.5h18" {...p} /></>),
     code: (<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5l-3 14" {...p} />),
     user: (<><circle cx="12" cy="8.5" r="3.8" {...p} /><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3" {...p} /></>),
-    phone: (<path d="M6.6 3.8 9 3.3l1.7 4-1.9 1.4a11 11 0 0 0 6.5 6.5l1.4-1.9 4 1.7-.5 2.4a2 2 0 0 1-2 1.6C10.7 19 5 13.3 5 5.8a2 2 0 0 1 1.6-2z" {...p} />),
     arrow: (<path d="M5 12h14M13 6l6 6-6 6" {...p} />),
     linkedin: (<><rect x="3" y="3" width="18" height="18" rx="3" {...p} /><path d="M8 10.5V16M8 7.6v.1M12 16v-5.5M12 13c0-1.7 1-2.6 2.3-2.6S16 11.2 16 13v3" {...p} /></>),
     github: (<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" {...p} />),

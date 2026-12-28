@@ -1,5 +1,6 @@
 import { experience, marquee, process, profile, projects, skills, stats, type Project } from "@/data/profile";
 import Phone from "./Phone";
+import VisitCounter from "./VisitCounter";
 import { CopyEmail, LocalTime, Services, Terminal } from "./Interactive";
 import { Icon, Reveal, SectionHead, Tag } from "./ui";
 
@@ -321,6 +322,7 @@ export function Footer() {
       <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted`}>
         <p>© 2026 {profile.name} · {profile.location}</p>
         <p>Built with Next.js, Tailwind CSS and Framer Motion</p>
+        <VisitCounter />
         <a href="#top" className="hover:text-fg">Back to top ↑</a>
       </div>
     </footer>

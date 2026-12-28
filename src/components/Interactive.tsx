@@ -4,7 +4,6 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { profile, securityStory, services } from "@/data/profile";
 
-
 export function Services() {
   const [open, setOpen] = useState<number | null>(null);
   return (
