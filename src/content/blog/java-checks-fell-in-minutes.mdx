@@ -1,0 +1,121 @@
+Most Android security checks live in Kotlin or Java. That makes them easy to write, and just as easy to read, patch and hook. This is how that goes wrong on a typical payments app, and how I rebuild the defences so that breaking them costs real time and skill.
+
+<Note>**SamplePay** (`com.example.samplepay`) is a made-up app. The weaknesses and fixes are the ones I meet in real Android audits.</Note>
+
+<Kicker>Act 1 · The setup</Kicker>
+
+## A security check that looks fine on paper
+
+SamplePay protects payments with the checks most apps start with, all written in Kotlin:
+
+```kotlin
+fun isDeviceSafe(): Boolean =
+    !RootChecker.isRooted() &&     // looks for su, Magisk, test-keys
+    !isEmulator() &&               // Build.FINGERPRINT, Build.MODEL
+    !Debug.isDebuggerConnected()
+
+const val API_SECRET = "sk_live_..." // "R8 will hide it"
+```
+
+R8 is turned on, so the team assumes nobody can read the code. The security checklist is all ticks. Every payment goes through `if (isDeviceSafe())`.
+
+<Kicker>Act 2 · The audit</Kicker>
+
+## Opening the APK with JADX
+
+An APK is just a zip file. JADX turns the `classes.dex` inside it back into Java that is almost readable, in seconds. Three things stand out straight away:
+
+- **String searches give everything away.** R8 renamed `RootChecker` to `a.b.c`, but it doesn't touch string literals. Searching for `"magisk"` or `"test-keys"` goes straight to the detection code.
+- **The whole defence is one boolean.** Every check feeds into a single `return true/false`, so there is one point of failure.
+- **Secrets are in plain sight.** `API_SECRET` is a constant in the decompiled output.
+
+<Kicker>Act 3 · The break</Kicker>
+
+## Three ways in, each taking minutes
+
+None of these need special skills. Public guides and scripts exist for all three.
+
+1. **Hook it at runtime.** Attach Frida to the running app and replace `isRooted()` with a function that always returns false. Nothing on disk changes.
+2. **Patch and repackage.** Decompile to smali with apktool, flip one conditional jump, then rebuild and re-sign. The patched app now skips the check for good.
+3. **Fake the environment.** Hide root with Magisk's DenyList, fake system properties with `resetprop`, and use an Xposed module to change what `Settings.Secure` returns.
+
+The root cause is the same in each case: **the checks run inside the attacker's process, in a language that decompiles well, and report to a single boolean the attacker can overwrite.**
+
+<Kicker>Act 4 · The rebuild</Kicker>
+
+## Make every attack expensive
+
+The goal isn't an unbreakable app; that doesn't exist on a device the attacker controls. The goal is that each cheap attack stops working, so only skilled, patient attackers remain.
+
+### 1 · Move the checks into native C++
+
+The root, emulator and debugger checks move into an NDK `.so` library. That is ARM machine code, which JADX can't read. Native code also reads `/proc/self/maps` and system properties directly, below the Java APIs that Xposed hooks.
+
+Just as important, the result is never a simple boolean. It is mixed into later work, such as how a request key is derived, so patching the check breaks the app instead of unlocking it.
+
+```cpp
+// Each check adds to a state value instead of returning true/false
+uint64_t env_state = seed;
+env_state = mix(env_state, check_su_paths());
+env_state = mix(env_state, check_mounts());      // reads /proc/self/mounts
+env_state = mix(env_state, check_props());       // __system_property_get
+// env_state feeds key derivation: a patched check means a wrong key
+```
+
+### 2 · Keep the keys in the Keystore TEE
+
+The signing key is generated inside the phone's secure hardware (the TEE, or StrongBox where the phone has it) and marked non-extractable. The app asks the hardware to sign; the private key never exists in app memory, so there is nothing to dump. **Key attestation** lets the server check that the key really lives in secure hardware.
+
+### 3 · Add runtime protection (RASP)
+
+The native layer watches for instrumentation while the app runs: Frida's agent and threads in the process memory map, Xposed and LSPosed hooks on method entry points, and checksums of code that has been changed in memory.
+
+When it finds something, it responds quietly where it can, for example by flagging the session on the server. A crash right after the check shows the attacker exactly where to look.
+
+### 4 · Obfuscate what's left
+
+Strings are encrypted, so searching for `"frida"` finds nothing, and control flow is flattened so the logic is hard to follow. R8 still runs, but it is now one layer among several. Secrets like `API_SECRET` leave the app entirely and move to the server.
+
+### 5 · Let the server decide
+
+For each payment, the server sends a one-time nonce. The phone signs the nonce and the payload with its TEE key, and the server checks the signature and rejects any nonce it has already seen. A captured request is useless when replayed. With attestation or Play Integrity added, trust is decided on the server, where the attacker can't reach it.
+
+<Kicker>Act 5 · The verification</Kicker>
+
+## Attack your own build again
+
+A fix doesn't count until the original attack fails. So I ran the same steps against the hardened build:
+
+```console
+$ jadx -d out samplepay.apk
+✓ blocked · strings encrypted · control flow flattened
+
+$ frida -U -f com.example.samplepay -l hook_root.js
+✓ blocked · RASP: instrumentation detected · session killed
+
+$ resetprop ro.debuggable 0  # hide root
+✓ blocked · native root check in .so · device flagged
+
+$ replay captured payment request
+✓ blocked · nonce mismatch · request rejected
+
+$ extract signing key from APK
+✓ blocked · key is non-extractable · lives in Keystore TEE
+```
+
+| Layer | Stops | Attacker now needs |
+| --- | --- | --- |
+| Native checks | Reading the logic in JADX, and Java-level hooks | Ghidra or IDA, and ARM reverse-engineering skills |
+| Keystore TEE keys | Stealing the signing key from the APK or from memory | Breaking the phone's secure hardware |
+| RASP | Off-the-shelf Frida and Xposed scripts | Custom, stealthier instrumentation |
+| String encryption + flattening | Finding the checks by searching for strings | Tracing the code at runtime by hand |
+| Server nonces + attestation | Replaying captured requests, and tampered clients | No client-side bypass: the server decides |
+
+---
+
+## What I'd tell any team
+
+- **Native isn't magic.** Frida can hook native functions and Ghidra can decompile `.so` files. Moving code to C++ raises the cost; it doesn't make bypassing impossible.
+- **The client can always be beaten in the end.** Real guarantees come from the server: attestation, signed requests and nonces. Client checks buy time and shrink the number of people who can attack you.
+- **Layers protect each other.** RASP guards the native checks, obfuscation slows attacks on RASP, and the TEE keeps the keys safe even if everything else falls.
+- **Break it before someone else does.** Decompile, hook and repackage your own release build as part of every security change.

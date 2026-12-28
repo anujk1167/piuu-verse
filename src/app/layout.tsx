@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import Cursor from "@/components/Cursor";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
@@ -34,15 +35,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     name: profile.name,
     jobTitle: profile.title,
     email: `mailto:${profile.email}`,
+    telephone: profile.phone,
     address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressCountry: "IN" },
     alumniOf: "National Institute of Technology Patna",
     sameAs: [profile.linkedin, profile.github].filter(Boolean),
   };
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${grotesk.variable} ${mono.variable} antialiased`}>
       <body className="min-h-screen font-sans">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
+        <Cursor />
       </body>
     </html>
   );

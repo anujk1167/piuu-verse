@@ -1,19 +1,33 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 import { useEffect, useState } from "react";
+import { albums } from "@/data/gallery";
 import { profile } from "@/data/profile";
+import { shatter, shimmerOnArrival } from "@/lib/shatter";
 
 const links = [
-  { href: "#work", label: "Work" },
-  { href: "#services", label: "Services" },
-  { href: "#security", label: "Security" },
-  { href: "#experience", label: "Experience" },
-  { href: "#skills", label: "Skills" },
+  { href: "/#work", label: "Work" },
+  { href: "/#services", label: "Services" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#skills", label: "Skills" },
+  { href: "/blog", label: "Blog" },
+  // The Gallery link shows up once src/data/gallery.ts has an album.
+  ...(albums.length > 0 ? [{ href: "/gallery", label: "Gallery" }] : []),
 ];
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+
+  // Clicked tab breaks into pieces; a same-page jump gets a shimmer when it lands.
+  const onTab = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    shatter(e.currentTarget);
+    if (pathname === "/" && href.startsWith("/#")) shimmerOnArrival(href.slice(1));
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -27,21 +41,21 @@ export default function Nav() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded focus:bg-droid focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
       </a>
-      <nav className="mx-auto flex max-w-[1240px] items-center gap-6 px-4 py-3 sm:px-6 lg:px-8" aria-label="Main">
-        <a href="#top" className="mr-auto flex items-center gap-2 font-display text-lg font-medium">
+      <nav className="mx-auto flex max-w-[1440px] items-center gap-6 px-4 py-3 sm:px-6 lg:px-10" aria-label="Main">
+        <Link href="/#top" className="mr-auto flex items-center gap-2 font-display text-lg font-medium">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-droid font-display text-sm font-semibold text-ink">AK</span>
           {profile.name}
-        </a>
+        </Link>
         <ul className="hidden items-center gap-6 md:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="text-muted transition-colors hover:text-fg">{l.label}</a>
+              <Link href={l.href} onClick={(e) => onTab(e, l.href)} className="text-muted transition-colors hover:text-fg">{l.label}</Link>
             </li>
           ))}
         </ul>
-        <a href="#contact" className="hidden rounded-full bg-droid px-4 py-2 text-sm font-medium text-ink transition hover:brightness-110 md:inline-flex">
+        <Link href="/#contact" onClick={(e) => onTab(e, "/#contact")} className="hidden rounded-full bg-droid px-4 py-2 text-sm font-medium text-ink transition hover:brightness-110 md:inline-flex">
           Hire me
-        </a>
+        </Link>
         <button
           type="button"
           className="grid h-11 w-11 place-items-center rounded-lg border border-line md:hidden"
@@ -56,10 +70,10 @@ export default function Nav() {
         </button>
       </nav>
       {open && (
-        <ul id="mobile-menu" className="mx-auto grid max-w-[1240px] gap-1 px-4 pb-4 md:hidden">
-          {[...links, { href: "#contact", label: "Contact" }].map((l) => (
+        <ul id="mobile-menu" className="mx-auto grid max-w-[1440px] gap-1 px-4 pb-4 md:hidden">
+          {[...links, { href: "/#contact", label: "Contact" }].map((l) => (
             <li key={l.href}>
-              <a href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-lg hover:bg-ink-3">{l.label}</a>
+              <Link href={l.href} onClick={(e) => { onTab(e, l.href); setOpen(false); }} className="block rounded-lg px-3 py-3 text-lg hover:bg-ink-3">{l.label}</Link>
             </li>
           ))}
         </ul>
